@@ -704,10 +704,9 @@
     // 작은 음량으로 반복 재생한다. 효과음은 위의 Web Audio 버스(masterBus)를
     // 그대로 쓰고, 배경음악만 별도 <audio>로 재생해 서로 섞이지 않게 한다.
     // ---------------------------------------------------------
-    // 음원: "Jingle Bells (Calm)" by Kevin MacLeod (incompetech.com), CC BY 3.0
-    // (모노 64kbps로 변환·음량 정규화해 사용, 편집함)
-    const BGM_SRC = 'bgm.mp3?v=2';
-    const BGM_VOLUME = 0.5;
+    // 음원: 징글벨(Jingle Bells, 전래동요·퍼블릭도메인) 오르골 편곡 — 자체 합성(152 BPM)
+    const BGM_SRC = 'bgm.mp3?v=3';
+    const BGM_VOLUME = 0.35;
     let bgmAudio = null;
 
     function ensureBgmAudio() {
