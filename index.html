@@ -698,55 +698,44 @@
     }
 
     let bgmEnabled = true;
-    let bgmTimer = null;
-    let bgmStep = 0;
 
-    // 오르골 스타일의 따뜻한 겨울/크리스마스 캐롤 멜로디 (징글벨)
-    // 원래 음(523~784Hz)은 작은 스피커에서 째져서, 완전4도(×0.75) 내린
-    // 392~588Hz 대역으로 옮겨 부드럽게 들리도록 했다.
-    const BGM_MELODY = [
-      [494.44, 0.28], [494.44, 0.28], [494.44, 0.52],
-      [494.44, 0.28], [494.44, 0.28], [494.44, 0.52],
-      [494.44, 0.28], [587.99, 0.28], [392.44, 0.36], [440.50, 0.22], [494.44, 0.72],
-      [523.85, 0.28], [523.85, 0.28], [523.85, 0.36], [523.85, 0.22],
-      [523.85, 0.28], [494.44, 0.28], [494.44, 0.28], [494.44, 0.22],
-      [494.44, 0.28], [440.50, 0.28], [440.50, 0.28], [494.44, 0.28], [440.50, 0.44], [587.99, 0.64]
-    ];
+    // ---------------------------------------------------------
+    // 배경음악: 오실레이터 합성 대신 실제 연주 음원(bgm.mp3, 모노 64kbps)을
+    // 작은 음량으로 반복 재생한다. 효과음은 위의 Web Audio 버스(masterBus)를
+    // 그대로 쓰고, 배경음악만 별도 <audio>로 재생해 서로 섞이지 않게 한다.
+    // ---------------------------------------------------------
+    const BGM_SRC = 'bgm.mp3';
+    const BGM_VOLUME = 0.3;
+    let bgmAudio = null;
+
+    function ensureBgmAudio() {
+      if (bgmAudio) return bgmAudio;
+      try {
+        bgmAudio = new Audio(BGM_SRC);
+        bgmAudio.loop = true;
+        bgmAudio.preload = 'auto';
+        bgmAudio.volume = BGM_VOLUME;
+      } catch (e) {
+        bgmAudio = null;
+      }
+      return bgmAudio;
+    }
 
     function startBGM() {
-      if (!bgmEnabled || bgmTimer) return;
-      const playNextNote = () => {
-        if (!bgmEnabled) { bgmTimer = null; return; }
-        const ctx = ensureAudio();
-        if (ctx) {
-          const [freq, dur] = BGM_MELODY[bgmStep % BGM_MELODY.length];
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-          // 부드러운 어택(30ms)으로 톡톡 튀는 클릭을 없앤다.
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.06, now + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0006, now + dur * 0.92);
-          osc.connect(gain);
-          gain.connect(getBgmBus(ctx));
-          osc.start(now);
-          osc.stop(now + dur + 0.03);
-          bgmStep++;
-          bgmTimer = setTimeout(playNextNote, dur * 1000);
-        } else {
-          bgmTimer = setTimeout(playNextNote, 400);
-        }
-      };
-      playNextNote();
+      if (!bgmEnabled) return;
+      const audio = ensureBgmAudio();
+      if (!audio || !audio.paused) return;
+      // 사용자 제스처(터치/클릭) 뒤에 불리므로 대부분 허용된다. 거부되면 조용히 넘긴다.
+      const p = audio.play();
+      if (p && p.catch) p.catch(() => {});
     }
 
     function stopBGM() {
-      if (bgmTimer) {
-        clearTimeout(bgmTimer);
-        bgmTimer = null;
-      }
+      if (!bgmAudio) return;
+      try {
+        bgmAudio.pause();
+        bgmAudio.currentTime = 0;
+      } catch (e) {}
     }
 
     // 태블릿 내장 TTS(speechSynthesis)로 동물 이름과 설명 읽어주기
@@ -1657,7 +1646,7 @@
     const domElem = renderer.domElement;
     domElem.addEventListener('pointerdown', (e) => {
       ensureAudio();
-      if (bgmEnabled && !bgmTimer) startBGM();
+      if (bgmEnabled) startBGM();
       isDragging = true;
       pointerMoved = false;
       spinVel = 0;
