@@ -95,17 +95,265 @@
     .btn-touch:active {
       transform: scale(0.92);
     }
+
+    /* =========================================================
+       기본(세로 화면) 배치 — 기존 레이아웃 그대로
+       ========================================================= */
+    .zodiac-group {
+      display: contents;
+    }
+
+    #bottom-controls {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    #cam-controls {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    #hint-controls {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    #bar-buttons,
+    #audio-buttons {
+      display: none;
+      pointer-events: auto;
+    }
+
+    /* =========================================================
+       가로 화면 (전자칠판 · 태블릿 가로 · 데스크톱)
+         · 상단: 얇은 제목 줄
+         · 좌우: 12띠 도감 6개씩 세로 1열
+         · 하단: 작은 조작 버튼 줄
+       ========================================================= */
+    @media (orientation: landscape) and (min-width: 640px) {
+      /* --- 1) 상단 제목: 가운데 한 줄, 최대한 얇게 --- */
+      header#top-ui {
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: auto !important;
+        padding: 6px 12px 0 !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: flex-start !important;
+        z-index: 25;
+      }
+      #ui-head-wrap {
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 8px !important;
+      }
+      #title-row {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 8px !important;
+      }
+      #title-panel {
+        padding: 5px 14px !important;
+        border-radius: 16px !important;
+        gap: 8px !important;
+      }
+      #title-panel > span {
+        font-size: clamp(15px, 1.55vw, 22px) !important;
+      }
+      #title-panel h1 {
+        font-size: clamp(13px, 1.3vw, 20px) !important;
+        line-height: 1.15 !important;
+        white-space: nowrap !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+      }
+      #title-panel p {
+        display: none !important;
+      }
+      #top-controls {
+        gap: 6px !important;
+      }
+      #top-controls > .top-dup {
+        display: none !important;
+      }
+      #progress-pill {
+        padding: 5px 12px !important;
+        border-radius: 16px !important;
+        gap: 6px !important;
+      }
+      #progress-pill > span:first-child {
+        font-size: 16px !important;
+      }
+      #progress-pill > span:last-child {
+        font-size: 15px !important;
+      }
+
+      /* --- 2) 12띠 도감: 좌 6개 · 우 6개 세로 1열 --- */
+      #zodiac-panel {
+        display: contents !important;
+      }
+      #zodiac-bar {
+        display: contents !important;
+      }
+      #zodiac-bar-left,
+      #zodiac-bar-right {
+        position: fixed;
+        top: var(--hud-top, 72px);
+        bottom: var(--hud-bottom, 72px);
+        width: clamp(82px, 7.4vw, 112px);
+        padding: 6px;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center;
+        gap: 6px;
+        background: rgba(15, 29, 64, 0.78);
+        border: 2px solid rgba(255, 255, 255, 0.22);
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        z-index: 24;
+        pointer-events: auto;
+      }
+      #zodiac-bar-left {
+        left: 10px;
+      }
+      #zodiac-bar-right {
+        right: 10px;
+      }
+      #zodiac-bar-left .zodiac-slot,
+      #zodiac-bar-right .zodiac-slot {
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: 96px;
+        padding: 2px !important;
+        border-radius: 12px !important;
+      }
+      #zodiac-bar-left .zodiac-slot > span:first-child,
+      #zodiac-bar-right .zodiac-slot > span:first-child {
+        font-size: clamp(15px, 4.2vh, 40px) !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+      }
+      #zodiac-bar-left .zodiac-slot > span:last-child,
+      #zodiac-bar-right .zodiac-slot > span:last-child {
+        font-size: clamp(9px, 1.6vh, 15px) !important;
+        margin-top: 2px !important;
+      }
+
+      /* --- 3) 하단 조작 버튼: 작고 납작하게 가운데 정렬 --- */
+      #bottom-controls {
+        left: 0 !important;
+        right: 0 !important;
+        top: auto !important;
+        bottom: 7px !important;
+        height: auto !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: flex-end !important;
+        gap: 8px !important;
+        z-index: 26;
+      }
+      #cam-controls {
+        position: static !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 6px !important;
+      }
+      #cam-controls .glass-panel {
+        flex-direction: row !important;
+        padding: 3px !important;
+        gap: 3px !important;
+        border-radius: 14px !important;
+        border-width: 1px !important;
+      }
+      #cam-controls .glass-panel:first-child {
+        order: 2;
+      }
+      #cam-controls button {
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 10px !important;
+        font-size: 16px !important;
+      }
+      #bar-buttons,
+      #audio-buttons {
+        display: flex !important;
+        pointer-events: auto;
+        align-items: center;
+        gap: 3px;
+        padding: 3px !important;
+        border-radius: 14px !important;
+        border-width: 1px !important;
+      }
+      #bar-buttons button,
+      #audio-buttons button {
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 10px !important;
+        font-size: 16px !important;
+      }
+      #hint-controls {
+        position: static !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 6px !important;
+      }
+      #hint-fab-btn {
+        width: 84px !important;
+        height: 38px !important;
+        border-radius: 12px !important;
+        border-width: 1px !important;
+        flex-direction: row !important;
+        gap: 4px !important;
+      }
+      #hint-fab-btn span:first-child {
+        font-size: 17px !important;
+      }
+      #hint-fab-btn span:last-child {
+        font-size: 11px !important;
+      }
+      #hint-popup {
+        position: fixed !important;
+        right: calc(clamp(82px, 7.4vw, 112px) + 26px) !important;
+        bottom: 62px !important;
+        z-index: 32;
+      }
+      #hint-popup .relative {
+        width: 212px !important;
+        height: 212px !important;
+      }
+    }
   </style>
 </head>
 <body>
   <div id="canvas-container"></div>
 
   <!-- 상단 타이틀 & 열두 띠 도감 바 -->
-  <header class="fixed top-0 left-0 right-0 z-20 p-2 sm:p-3 pointer-events-none">
-    <div class="max-w-5xl mx-auto flex flex-col gap-2">
-      <div class="flex items-center justify-between gap-2">
+  <header id="top-ui" class="fixed top-0 left-0 right-0 z-20 p-2 sm:p-3 pointer-events-none">
+    <div id="ui-head-wrap" class="max-w-5xl mx-auto flex flex-col gap-2">
+      <div id="title-row" class="flex items-center justify-between gap-2">
         <!-- 앱 이름 & 찾은 개수 -->
-        <div class="glass-panel rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2 pointer-events-auto min-w-0">
+        <div id="title-panel" class="glass-panel rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2 pointer-events-auto min-w-0">
           <span class="text-xl sm:text-3xl leading-none shrink-0">🎄</span>
           <div class="min-w-0">
             <h1 class="text-sm sm:text-xl font-bold tracking-tight text-yellow-200 leading-tight whitespace-nowrap truncate">
@@ -118,20 +366,20 @@
         </div>
 
         <!-- 진행도 & 소리/초기화 버튼 -->
-        <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto shrink-0">
-          <div class="glass-panel rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1.5">
+        <div id="top-controls" class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto shrink-0">
+          <div id="progress-pill" class="glass-panel rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1.5">
             <span class="text-base sm:text-xl">🎁</span>
             <span class="text-sm sm:text-xl font-bold text-yellow-300 whitespace-nowrap">
               <span id="found-count">0</span> / 12
             </span>
           </div>
-          <button id="bgm-toggle-btn" class="glass-panel btn-touch rounded-2xl w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center text-lg sm:text-2xl" title="배경음악 켜기/끄기" aria-label="배경음악 켜기 또는 끄기">
+          <button id="bgm-toggle-btn" class="top-dup glass-panel btn-touch rounded-2xl w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center text-lg sm:text-2xl" title="배경음악 켜기/끄기" aria-label="배경음악 켜기 또는 끄기">
             🎵
           </button>
-          <button id="sound-toggle-btn" class="glass-panel btn-touch rounded-2xl w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center text-lg sm:text-2xl" title="효과음 켜기/끄기" aria-label="효과음 켜기 또는 끄기">
+          <button id="sound-toggle-btn" class="top-dup glass-panel btn-touch rounded-2xl w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center text-lg sm:text-2xl" title="효과음 켜기/끄기" aria-label="효과음 켜기 또는 끄기">
             🔊
           </button>
-          <button id="reset-view-btn" class="glass-panel btn-touch rounded-2xl px-2.5 sm:px-3 h-9 sm:h-12 flex items-center justify-center gap-1 text-sm sm:text-base font-bold text-sky-100" title="처음 화면으로" aria-label="화면 처음 위치로">
+          <button id="reset-view-btn" class="top-dup glass-panel btn-touch rounded-2xl px-2.5 sm:px-3 h-9 sm:h-12 flex items-center justify-center gap-1 text-sm sm:text-base font-bold text-sky-100" title="처음 화면으로" aria-label="화면 처음 위치로">
             <span>🔄</span>
             <span class="hidden sm:inline whitespace-nowrap">처음 위치</span>
           </button>
@@ -139,28 +387,37 @@
       </div>
 
       <!-- 12마리 열두 띠 수집 현황 -->
-      <div class="glass-panel rounded-2xl p-1.5 sm:p-2 pointer-events-auto overflow-x-auto">
+      <div id="zodiac-panel" class="glass-panel rounded-2xl p-1.5 sm:p-2 pointer-events-auto overflow-x-auto">
         <div id="zodiac-bar" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5 min-w-[300px]">
-          <!-- JS로 12칸 생성 -->
+          <!-- JS로 12칸 생성 (좌 6칸 · 우 6칸) -->
+          <div id="zodiac-bar-left" class="zodiac-group"></div>
+          <div id="zodiac-bar-right" class="zodiac-group"></div>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- 왼쪽 하단: 줌 & 회전 보조 버튼 (특수교육 학생 터치 지원) -->
-  <div class="fixed bottom-4 left-4 z-20 flex flex-col gap-2 pointer-events-auto">
-    <div class="glass-panel rounded-2xl p-1.5 flex flex-col gap-1.5">
-      <button id="zoom-in-btn" class="btn-touch w-12 h-12 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-2xl font-bold" aria-label="크게 보기">➕</button>
-      <button id="zoom-out-btn" class="btn-touch w-12 h-12 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-2xl font-bold" aria-label="작게 보기">➖</button>
+  <!-- 하단 조작 버튼 모음 -->
+  <div id="bottom-controls">
+    <!-- 줌 & 회전 보조 버튼 (특수교육 학생 터치 지원) -->
+    <div id="cam-controls">
+      <div class="glass-panel rounded-2xl p-1.5 flex flex-col gap-1.5">
+        <button id="zoom-in-btn" class="btn-touch w-12 h-12 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-2xl font-bold" aria-label="크게 보기">➕</button>
+        <button id="zoom-out-btn" class="btn-touch w-12 h-12 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-2xl font-bold" aria-label="작게 보기">➖</button>
+      </div>
+      <div class="glass-panel rounded-2xl p-1.5 flex gap-1.5">
+        <button id="rot-left-btn" class="btn-touch w-12 h-12 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-xl" aria-label="왼쪽으로 돌리기">⬅️</button>
+        <button id="rot-right-btn" class="btn-touch w-12 h-12 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-xl" aria-label="오른쪽으로 돌리기">➡️</button>
+      </div>
     </div>
-    <div class="glass-panel rounded-2xl p-1.5 flex gap-1.5">
-      <button id="rot-left-btn" class="btn-touch w-12 h-12 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-xl" aria-label="왼쪽으로 돌리기">⬅️</button>
-      <button id="rot-right-btn" class="btn-touch w-12 h-12 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-xl" aria-label="오른쪽으로 돌리기">➡️</button>
-    </div>
-  </div>
 
-  <!-- 오른쪽 하단: 동그란 힌트 찾기 버튼 + 동그란 힌트 팝업 -->
-  <div class="fixed bottom-4 right-4 z-30 flex flex-col items-end gap-3 pointer-events-none">
+    <!-- 가로 화면용: 처음 위치 버튼 -->
+    <div id="bar-buttons" class="glass-panel rounded-2xl">
+      <button id="reset-view-btn-l" class="btn-touch rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center" title="처음 화면으로" aria-label="화면 처음 위치로">🔄</button>
+    </div>
+
+    <!-- 동그란 힌트 찾기 버튼 + 동그란 힌트 팝업 -->
+    <div id="hint-controls">
     <!-- 동그란 힌트 팝업 -->
     <div id="hint-popup" class="hidden pointer-events-auto pop-in">
       <div class="relative w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-br from-amber-100 via-yellow-50 to-sky-100 text-slate-900 border-4 border-yellow-400 shadow-2xl flex flex-col items-center justify-center p-5 text-center">
@@ -181,6 +438,13 @@
       <span class="text-2xl sm:text-3xl leading-none">💡</span>
       <span class="text-xs sm:text-sm font-black tracking-tight">힌트 찾기</span>
     </button>
+    </div>
+
+    <!-- 가로 화면용: 소리 버튼 -->
+    <div id="audio-buttons" class="glass-panel rounded-2xl">
+      <button id="bgm-toggle-btn-l" class="btn-touch rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center" title="배경음악 켜기/끄기" aria-label="배경음악 켜기 또는 끄기">🎵</button>
+      <button id="sound-toggle-btn-l" class="btn-touch rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center" title="효과음 켜기/끄기" aria-label="효과음 켜기 또는 끄기">🔊</button>
+    </div>
   </div>
 
   <!-- 동물 발견 팝업 카드 -->
@@ -1192,6 +1456,132 @@
       s.phi = Math.max(0.28, Math.min(Math.PI / 2 - 0.03, s.phi));
     }
 
+    // =========================================================
+    // 8-2. 화면 방향 대응 배치
+    //  가로 화면: 가운데 피라미드 · 좌우 6+6 도감 · 얇은 상단 제목 · 작은 하단 버튼
+    // =========================================================
+    const HOME_THETA = 0.15;
+    const HOME_PHI = 1.24;
+    const PORTRAIT_HOME = { radius: 8.3, theta: HOME_THETA, phi: HOME_PHI };
+    let homeView = { ...PORTRAIT_HOME };
+    let layoutMode = '';
+
+    // 카메라가 반드시 화면 안에 담아야 하는 피라미드 기준점 (꼭대기 장식 · 바닥 꼭짓점)
+    const FIT_POINTS = [
+      new THREE.Vector3(0, heightPyr + 0.28, 0.15),
+      V_FL.clone(), V_FR.clone(), V_BK.clone(),
+      new THREE.Vector3(0, 0, hBase / 3),
+      new THREE.Vector3(0, -0.06, 0)
+    ];
+
+    function placeCameraAt(radius, theta, phi) {
+      const sinPhi = Math.sin(phi);
+      camera.position.set(
+        target.x + radius * sinPhi * Math.sin(theta),
+        target.y + radius * Math.cos(phi),
+        target.z + radius * sinPhi * Math.cos(theta)
+      );
+      camera.lookAt(target);
+      camera.updateMatrixWorld(true);
+    }
+
+    // 화면 위·아래 UI가 실제로 차지하는 경계를 측정한다
+    function measureHud() {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      let topEdge = 64;
+      let barTop = H - 64;
+      const topUi = document.getElementById('top-ui');
+      const barEl = document.getElementById('bottom-controls');
+      if (topUi) {
+        const r = topUi.getBoundingClientRect();
+        if (r.height > 0 && r.height < H * 0.4) topEdge = r.bottom;
+      }
+      if (barEl) {
+        const r = barEl.getBoundingClientRect();
+        if (r.height > 0 && r.height < H * 0.45) barTop = r.top;
+      }
+      return { topEdge, barTop };
+    }
+
+    // 가로 화면에서 피라미드가 UI에 가리지 않는 가장 큰 크기(가장 가까운 거리)를 찾는다
+    function computeHomeView(W, H, landscape, safe) {
+      if (!landscape || !safe) return { ...PORTRAIT_HOME };
+      const limLeft = (safe.left / W) * 2 - 1;
+      const limRight = (safe.right / W) * 2 - 1;
+      const limTop = 1 - (safe.top / H) * 2;
+      const limBottom = 1 - (safe.bottom / H) * 2;
+
+      const fitsAt = (radius) => {
+        placeCameraAt(radius, HOME_THETA, HOME_PHI);
+        return FIT_POINTS.every((p) => {
+          const v = p.clone().project(camera);
+          return v.z < 1 && v.x >= limLeft && v.x <= limRight && v.y >= limBottom && v.y <= limTop;
+        });
+      };
+
+      let lo = 4.6;
+      let hi = 12.4;
+      if (!fitsAt(hi)) return { radius: hi, theta: HOME_THETA, phi: HOME_PHI };
+      for (let i = 0; i < 16; i++) {
+        const mid = (lo + hi) / 2;
+        if (fitsAt(mid)) hi = mid; else lo = mid;
+      }
+      return { radius: Math.max(4.6, Math.round(hi * 20) / 20), theta: HOME_THETA, phi: HOME_PHI };
+    }
+
+    function applyLayout(snapView) {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const landscape = W >= 640 && W > H;
+      camera.aspect = W / H;
+      camera.clearViewOffset();
+
+      let safe = null;
+      if (landscape) {
+        const hud = measureHud();
+        const root = document.documentElement;
+        root.style.setProperty('--hud-top', Math.round(hud.topEdge + 10) + 'px');
+        root.style.setProperty('--hud-bottom', Math.round(H - hud.barTop + 10) + 'px');
+
+        const leftCol = document.getElementById('zodiac-bar-left');
+        const rightCol = document.getElementById('zodiac-bar-right');
+        if (leftCol && rightCol) {
+          const lr = leftCol.getBoundingClientRect();
+          const rr = rightCol.getBoundingClientRect();
+          safe = {
+            left: lr.right + 10,
+            right: rr.left - 10,
+            top: hud.topEdge + 10,
+            bottom: hud.barTop - 10
+          };
+        }
+      }
+
+      camera.updateProjectionMatrix();
+      renderer.setSize(W, H);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      homeView = computeHomeView(W, H, landscape, safe);
+
+      const mode = landscape ? 'landscape' : 'portrait';
+      if (snapView || mode !== layoutMode) {
+        spherical = { ...homeView };
+        desiredSpherical = { ...homeView };
+        placeCameraAt(spherical.radius, spherical.theta, spherical.phi);
+      }
+      layoutMode = mode;
+    }
+
+    let layoutRaf = 0;
+    function scheduleLayout(snapView) {
+      if (layoutRaf) cancelAnimationFrame(layoutRaf);
+      layoutRaf = requestAnimationFrame(() => {
+        layoutRaf = 0;
+        applyLayout(snapView);
+      });
+    }
+
     const domElem = renderer.domElement;
     domElem.addEventListener('pointerdown', (e) => {
       ensureAudio();
@@ -1307,8 +1697,10 @@
     // 10. UI 렌더링 & 버튼 이벤트
     // =========================================================
     function renderZodiacBar() {
-      const bar = document.getElementById('zodiac-bar');
-      bar.innerHTML = '';
+      const leftBar = document.getElementById('zodiac-bar-left');
+      const rightBar = document.getElementById('zodiac-bar-right');
+      leftBar.innerHTML = '';
+      rightBar.innerHTML = '';
       ZODIAC_DATA.forEach((item) => {
         const isFound = foundSet.has(item.id);
         const slot = document.createElement('button');
@@ -1326,7 +1718,8 @@
             showHintFor(item.id);
           }
         });
-        bar.appendChild(slot);
+        // 열두 띠 순서대로 왼쪽 6개(쥐~뱀), 오른쪽 6개(말~돼지)
+        (item.id < 6 ? leftBar : rightBar).appendChild(slot);
       });
 
       document.getElementById('found-count').textContent = foundSet.size;
@@ -1416,24 +1809,31 @@
       document.getElementById('victory-modal').classList.add('hidden');
       document.getElementById('discovery-modal').classList.add('hidden');
       document.getElementById('hint-popup').classList.add('hidden');
-      desiredSpherical = { radius: 8.3, theta: 0.15, phi: 1.24 };
+      desiredSpherical = { ...homeView };
       renderZodiacBar();
     });
 
-    document.getElementById('bgm-toggle-btn').addEventListener('click', (e) => {
+    function syncSoundIcons() {
+      const bgmIcon = bgmEnabled ? '🎵' : '🔕';
+      const sndIcon = soundEnabled ? '🔊' : '🔇';
+      document.querySelectorAll('#bgm-toggle-btn, #bgm-toggle-btn-l').forEach((el) => { el.textContent = bgmIcon; });
+      document.querySelectorAll('#sound-toggle-btn, #sound-toggle-btn-l').forEach((el) => { el.textContent = sndIcon; });
+    }
+
+    function toggleBgm() {
       bgmEnabled = !bgmEnabled;
-      e.currentTarget.textContent = bgmEnabled ? '🎵' : '🔕';
+      syncSoundIcons();
       if (bgmEnabled) {
         ensureAudio();
         startBGM();
       } else {
         stopBGM();
       }
-    });
+    }
 
-    document.getElementById('sound-toggle-btn').addEventListener('click', (e) => {
+    function toggleSound() {
       soundEnabled = !soundEnabled;
-      e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
+      syncSoundIcons();
       if (soundEnabled) {
         playClickSound();
       } else {
@@ -1442,12 +1842,16 @@
           if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         } catch (err) {}
       }
-    });
+    }
 
-    document.getElementById('reset-view-btn').addEventListener('click', () => {
+    function resetHomeView() {
       playClickSound();
-      desiredSpherical = { radius: 8.3, theta: 0.15, phi: 1.24 };
-    });
+      desiredSpherical = { ...homeView };
+    }
+
+    document.querySelectorAll('#bgm-toggle-btn, #bgm-toggle-btn-l').forEach((btn) => btn.addEventListener('click', toggleBgm));
+    document.querySelectorAll('#sound-toggle-btn, #sound-toggle-btn-l').forEach((btn) => btn.addEventListener('click', toggleSound));
+    document.querySelectorAll('#reset-view-btn, #reset-view-btn-l').forEach((btn) => btn.addEventListener('click', resetHomeView));
 
     document.getElementById('zoom-in-btn').addEventListener('click', () => {
       playClickSound();
@@ -1472,9 +1876,10 @@
     });
 
     window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      scheduleLayout(false);
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => applyLayout(true), 260);
     });
 
     // =========================================================
@@ -1531,7 +1936,9 @@
 
     window.onload = () => {
       renderZodiacBar();
+      applyLayout(true);
       animate();
+      setTimeout(() => applyLayout(false), 300);
     };
   </script>
 </body>
