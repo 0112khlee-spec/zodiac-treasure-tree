@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>반짝반짝 열두 띠 보물 트리</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -379,6 +380,9 @@
           <button id="sound-toggle-btn" class="top-dup glass-panel btn-touch rounded-2xl w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center text-lg sm:text-2xl" title="효과음 켜기/끄기" aria-label="효과음 켜기 또는 끄기">
             🔊
           </button>
+          <button id="fullscreen-btn" class="top-dup glass-panel btn-touch rounded-2xl w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center text-lg sm:text-2xl" title="전체 화면" aria-label="전체 화면 켜기 또는 끄기">
+            ⛶
+          </button>
           <button id="reset-view-btn" class="top-dup glass-panel btn-touch rounded-2xl px-2.5 sm:px-3 h-9 sm:h-12 flex items-center justify-center gap-1 text-sm sm:text-base font-bold text-sky-100" title="처음 화면으로" aria-label="화면 처음 위치로">
             <span>🔄</span>
             <span class="hidden sm:inline whitespace-nowrap">처음 위치</span>
@@ -444,6 +448,7 @@
     <div id="audio-buttons" class="glass-panel rounded-2xl">
       <button id="bgm-toggle-btn-l" class="btn-touch rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center" title="배경음악 켜기/끄기" aria-label="배경음악 켜기 또는 끄기">🎵</button>
       <button id="sound-toggle-btn-l" class="btn-touch rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center" title="효과음 켜기/끄기" aria-label="효과음 켜기 또는 끄기">🔊</button>
+      <button id="fullscreen-btn-l" class="btn-touch rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center" title="전체 화면" aria-label="전체 화면 켜기 또는 끄기">⛶</button>
     </div>
   </div>
 
@@ -638,6 +643,43 @@
       return audioCtx;
     }
 
+    // ---------------------------------------------------------
+    // 출력 버스: 태블릿·휴대폰의 작은 스피커에서 높은 음이 '째지는(갈라지는)'
+    // 소리를 막기 위해, 고음역을 부드럽게 깎는 저역통과 필터와
+    // 피크를 눌러 주는 컴프레서를 거쳐 소리를 내보낸다.
+    // ---------------------------------------------------------
+    let masterBus = null;
+    function getMasterBus(ctx) {
+      if (masterBus && masterBus.ctx === ctx) return masterBus.input;
+      const lowpass = ctx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.setValueAtTime(2200, ctx.currentTime);
+      lowpass.Q.setValueAtTime(0.3, ctx.currentTime);
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.setValueAtTime(-24, ctx.currentTime);
+      comp.knee.setValueAtTime(20, ctx.currentTime);
+      comp.ratio.setValueAtTime(4, ctx.currentTime);
+      comp.attack.setValueAtTime(0.004, ctx.currentTime);
+      comp.release.setValueAtTime(0.18, ctx.currentTime);
+      lowpass.connect(comp);
+      comp.connect(ctx.destination);
+      masterBus = { ctx, input: lowpass };
+      return lowpass;
+    }
+
+    // 배경음악은 한 단계 더 부드럽게: 1.2kHz 위를 깎아 오르골처럼 둥글게 만든다.
+    let bgmBus = null;
+    function getBgmBus(ctx) {
+      if (bgmBus && bgmBus.ctx === ctx) return bgmBus.input;
+      const lowpass = ctx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.setValueAtTime(1200, ctx.currentTime);
+      lowpass.Q.setValueAtTime(0.3, ctx.currentTime);
+      lowpass.connect(getMasterBus(ctx));
+      bgmBus = { ctx, input: lowpass };
+      return lowpass;
+    }
+
     function playTone(freq, duration, type = 'sine', delay = 0, gainVal = 0.18) {
       const ctx = ensureAudio();
       if (!ctx) return;
@@ -650,7 +692,7 @@
       gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(getMasterBus(ctx));
       osc.start(now);
       osc.stop(now + duration + 0.02);
     }
@@ -660,13 +702,15 @@
     let bgmStep = 0;
 
     // 오르골 스타일의 따뜻한 겨울/크리스마스 캐롤 멜로디 (징글벨)
+    // 원래 음(523~784Hz)은 작은 스피커에서 째져서, 완전4도(×0.75) 내린
+    // 392~588Hz 대역으로 옮겨 부드럽게 들리도록 했다.
     const BGM_MELODY = [
-      [659.25, 0.28], [659.25, 0.28], [659.25, 0.52],
-      [659.25, 0.28], [659.25, 0.28], [659.25, 0.52],
-      [659.25, 0.28], [783.99, 0.28], [523.25, 0.36], [587.33, 0.22], [659.25, 0.72],
-      [698.46, 0.28], [698.46, 0.28], [698.46, 0.36], [698.46, 0.22],
-      [698.46, 0.28], [659.25, 0.28], [659.25, 0.28], [659.25, 0.22],
-      [659.25, 0.28], [587.33, 0.28], [587.33, 0.28], [659.25, 0.28], [587.33, 0.44], [783.99, 0.64]
+      [494.44, 0.28], [494.44, 0.28], [494.44, 0.52],
+      [494.44, 0.28], [494.44, 0.28], [494.44, 0.52],
+      [494.44, 0.28], [587.99, 0.28], [392.44, 0.36], [440.50, 0.22], [494.44, 0.72],
+      [523.85, 0.28], [523.85, 0.28], [523.85, 0.36], [523.85, 0.22],
+      [523.85, 0.28], [494.44, 0.28], [494.44, 0.28], [494.44, 0.22],
+      [494.44, 0.28], [440.50, 0.28], [440.50, 0.28], [494.44, 0.28], [440.50, 0.44], [587.99, 0.64]
     ];
 
     function startBGM() {
@@ -681,13 +725,14 @@
           const gain = ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(0.045, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * 0.95);
+          // 부드러운 어택(30ms)으로 톡톡 튀는 클릭을 없앤다.
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.06, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0006, now + dur * 0.92);
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(getBgmBus(ctx));
           osc.start(now);
-          osc.stop(now + dur);
+          osc.stop(now + dur + 0.03);
           bgmStep++;
           bgmTimer = setTimeout(playNextNote, dur * 1000);
         } else {
@@ -1894,6 +1939,34 @@
       holdMove.zoom = 0;
       desiredSpherical = { ...homeView };
     }
+
+    // 전체 화면 켜기/끄기 (크롬에서 주소창·새 탭 버튼 없이 화면을 꽉 채운다)
+    function fullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    function syncFullscreenIcons() {
+      const icon = fullscreenElement() ? '✕' : '⛶';
+      document.querySelectorAll('#fullscreen-btn, #fullscreen-btn-l').forEach((el) => { el.textContent = icon; });
+    }
+    function toggleFullscreen() {
+      playClickSound();
+      try {
+        if (fullscreenElement()) {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } else {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+          if (req) {
+            const p = req.call(el);
+            if (p && p.catch) p.catch(() => {});
+          }
+        }
+      } catch (err) {}
+    }
+    document.addEventListener('fullscreenchange', syncFullscreenIcons);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenIcons);
+    document.querySelectorAll('#fullscreen-btn, #fullscreen-btn-l').forEach((btn) => btn.addEventListener('click', toggleFullscreen));
 
     document.querySelectorAll('#bgm-toggle-btn, #bgm-toggle-btn-l').forEach((btn) => btn.addEventListener('click', toggleBgm));
     document.querySelectorAll('#sound-toggle-btn, #sound-toggle-btn-l').forEach((btn) => btn.addEventListener('click', toggleSound));
