@@ -1446,7 +1446,7 @@
     const ZOOM_EASE = 10;
     const MIN_DIST = 1.9;       // 안쪽(속) 상자까지 들여다보는 최소 거리
     const MAX_DIST = 12.5;
-    const SPIN_DECAY = 4.2;     // 손을 뗀 뒤 관성 감속
+    const SPIN_DECAY = 5.0;     // 손을 뗀 뒤 관성 감속
     let spinVel = 0;            // 남은 회전 관성(rad/s)
     const holdMove = { rot: 0, zoom: 0 };  // ⬅️➡️➕➖ 꾹 누르기
 
@@ -1629,7 +1629,7 @@
       desiredSpherical.theta -= dx * ROT_SENS;
       desiredSpherical.phi -= dy * TILT_SENS;
       // 마지막 속도를 기억해 두었다가 손을 뗀 뒤 관성으로 살짝 이어 준다
-      spinVel = Math.max(-3.2, Math.min(3.2, -dx * ROT_SENS * 55));
+      spinVel = Math.max(-2.4, Math.min(2.4, -dx * ROT_SENS * 55));
       clampSpherical(desiredSpherical);
       prevPointer = { x: e.clientX, y: e.clientY };
     });
@@ -1723,11 +1723,13 @@
     }
 
     function focusCameraOn(pos, radius = 4.8) {
-      // 가장 가까운 쪽으로 돌아 들어가게 해서 한 바퀴를 빙 돌지 않도록 한다
-      const raw = Math.atan2(pos.x, pos.z);
-      const near = spherical.theta + Math.atan2(Math.sin(raw - spherical.theta), Math.cos(raw - spherical.theta));
+      // 꼭대기·바닥 가운데처럼 축에 가까운 상자는 각도를 바꾸지 않는다(엉뚝한 방향으로 돌지 않게)
+      if (Math.hypot(pos.x, pos.z) > 0.3) {
+        // 가장 가까운 쪽으로 돌아 들어가게 해서 한 바퀴를 빙 돌지 않도록 한다
+        const raw = Math.atan2(pos.x, pos.z);
+        desiredSpherical.theta = spherical.theta + Math.atan2(Math.sin(raw - spherical.theta), Math.cos(raw - spherical.theta));
+      }
       spinVel = 0;
-      desiredSpherical.theta = near;
       desiredSpherical.phi = pos.y > 2.0 ? 1.05 : 1.22;
       // 가로 화면에서는 확대해도 피라미드 꼭대기·바닥이 UI에 가리지 않도록 기본 거리를 유지한다
       desiredSpherical.radius = (layoutMode === 'landscape') ? Math.max(radius, homeView.radius) : radius;
