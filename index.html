@@ -1689,7 +1689,8 @@
       const angle = Math.atan2(pos.x, pos.z);
       desiredSpherical.theta = angle;
       desiredSpherical.phi = pos.y > 2.0 ? 1.05 : 1.22;
-      desiredSpherical.radius = radius;
+      // 가로 화면에서는 확대해도 피라미드 꼭대기·바닥이 UI에 가리지 않도록 기본 거리를 유지한다
+      desiredSpherical.radius = (layoutMode === 'landscape') ? Math.max(radius, homeView.radius) : radius;
       clampSpherical(desiredSpherical);
     }
 
