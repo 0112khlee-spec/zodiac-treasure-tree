@@ -107,14 +107,23 @@
       display: contents;
     }
 
-    /* --- 상단 제목: 한 줄, 최대한 얇게, 가운데 --- */
+    /* --- 상단 제목: 한 줄, 최대한 얇게, 가운데 ---
+       · 화면 폭을 절대 넘지 않게 하고(넘으면 양 끝 글자가 잘린다)
+       · 기기 글자 크기 설정이 커도 --topbar-scale 로 배율을 낮춰 한 글자도 자르지 않는다 */
+    html {
+      --topbar-scale: 1;
+    }
     header#top-ui {
       position: fixed !important;
       top: 0 !important;
       left: 0 !important;
       right: 0 !important;
       bottom: auto !important;
-      padding: 5px 8px 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      /* 좌우 둥근 모서리·노치(safe-area) 안쪽에 여백을 확보한다 */
+      padding: 5px max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)) !important;
       display: flex !important;
       justify-content: center !important;
       align-items: flex-start !important;
@@ -122,31 +131,42 @@
       pointer-events: none;
     }
     #ui-head-wrap {
-      width: auto !important;
-      max-width: none !important;
+      width: 100% !important;
+      max-width: 100% !important;
       margin: 0 !important;
       display: flex !important;
       flex-direction: row !important;
       align-items: center !important;
-      gap: 6px !important;
+      justify-content: center !important;
+      gap: calc(6px * var(--topbar-scale, 1)) !important;
+      min-width: 0 !important;
     }
     #title-row {
       display: flex !important;
       flex-direction: row !important;
       align-items: center !important;
-      gap: 6px !important;
+      justify-content: center !important;
+      flex-wrap: nowrap !important;
+      gap: calc(6px * var(--topbar-scale, 1)) !important;
+      width: auto !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
     }
     #title-panel {
-      padding: 4px 10px !important;
+      flex: 0 0 auto !important;
+      padding: calc(4px * var(--topbar-scale, 1)) calc(11px * var(--topbar-scale, 1)) !important;
       border-radius: 14px !important;
-      gap: 5px !important;
+      gap: calc(5px * var(--topbar-scale, 1)) !important;
+      overflow: visible !important;
     }
     #title-panel > span {
-      font-size: 16px !important;
+      font-size: calc(16px * var(--topbar-scale, 1)) !important;
+      line-height: 1 !important;
     }
     #title-panel h1 {
-      font-size: 13px !important;
+      font-size: calc(13px * var(--topbar-scale, 1)) !important;
       line-height: 1.15 !important;
+      letter-spacing: -0.01em !important;
       white-space: nowrap !important;
       overflow: visible !important;
       text-overflow: clip !important;
@@ -155,18 +175,22 @@
       display: none !important;
     }
     #top-controls {
-      gap: 4px !important;
+      flex: 0 0 auto !important;
+      gap: calc(4px * var(--topbar-scale, 1)) !important;
     }
     #progress-pill {
-      padding: 4px 9px !important;
+      flex: 0 0 auto !important;
+      padding: calc(4px * var(--topbar-scale, 1)) calc(9px * var(--topbar-scale, 1)) !important;
       border-radius: 14px !important;
-      gap: 4px !important;
+      gap: calc(4px * var(--topbar-scale, 1)) !important;
+      overflow: visible !important;
     }
     #progress-pill > span:first-child {
-      font-size: 14px !important;
+      font-size: calc(14px * var(--topbar-scale, 1)) !important;
+      line-height: 1 !important;
     }
     #progress-pill > span:last-child {
-      font-size: 13px !important;
+      font-size: calc(13px * var(--topbar-scale, 1)) !important;
     }
 
     /* --- 12띠 도감: 화면 양옆에 6개씩 세로 1열 --- */
@@ -299,38 +323,38 @@
        ========================================================= */
     @media (orientation: landscape) and (min-width: 640px) {
       header#top-ui {
-        padding: 6px 12px 0 !important;
+        padding: 6px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)) !important;
       }
       #ui-head-wrap {
-        gap: 8px !important;
+        gap: calc(8px * var(--topbar-scale, 1)) !important;
       }
       #title-row {
-        gap: 8px !important;
+        gap: calc(8px * var(--topbar-scale, 1)) !important;
       }
       #title-panel {
-        padding: 5px 14px !important;
+        padding: calc(5px * var(--topbar-scale, 1)) calc(14px * var(--topbar-scale, 1)) !important;
         border-radius: 16px !important;
-        gap: 8px !important;
+        gap: calc(8px * var(--topbar-scale, 1)) !important;
       }
       #title-panel > span {
-        font-size: clamp(15px, 1.55vw, 22px) !important;
+        font-size: calc(clamp(15px, 1.55vw, 22px) * var(--topbar-scale, 1)) !important;
       }
       #title-panel h1 {
-        font-size: clamp(13px, 1.3vw, 20px) !important;
+        font-size: calc(clamp(13px, 1.3vw, 20px) * var(--topbar-scale, 1)) !important;
       }
       #top-controls {
-        gap: 6px !important;
+        gap: calc(6px * var(--topbar-scale, 1)) !important;
       }
       #progress-pill {
-        padding: 5px 12px !important;
+        padding: calc(5px * var(--topbar-scale, 1)) calc(12px * var(--topbar-scale, 1)) !important;
         border-radius: 16px !important;
-        gap: 6px !important;
+        gap: calc(6px * var(--topbar-scale, 1)) !important;
       }
       #progress-pill > span:first-child {
-        font-size: 16px !important;
+        font-size: calc(16px * var(--topbar-scale, 1)) !important;
       }
       #progress-pill > span:last-child {
-        font-size: 15px !important;
+        font-size: calc(15px * var(--topbar-scale, 1)) !important;
       }
 
       /* --- 12띠 도감: 좌 6개 · 우 6개 세로 1열 --- */
@@ -1670,7 +1694,41 @@
       return { radius: Math.round(hi * 20) / 20, theta: HOME_THETA, phi: HOME_PHI };
     }
 
+    // 상단 제목·찾은 개수가 화면 좌우 끝에서 잘리지 않도록 폭에 맞춰 배율을 맞춘다.
+    // (기기·브라우저 글자 크기를 크게 키운 경우에도 한 글자도 자르지 않는다)
+    function fitTopBar() {
+      const root = document.documentElement;
+      const header = document.getElementById('top-ui');
+      const row = document.getElementById('title-row');
+      const panel = document.getElementById('title-panel');
+      const pill = document.getElementById('progress-pill');
+      if (!header || !row || !panel || !pill) return 1;
+      const hcs = getComputedStyle(header);
+      const padL = parseFloat(hcs.paddingLeft) || 0;
+      const padR = parseFloat(hcs.paddingRight) || 0;
+      const avail = Math.max(140, window.innerWidth - padL - padR);
+      const apply = (s) => root.style.setProperty('--topbar-scale', String(s));
+      const need = () => {
+        const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+        const panelNeed = Math.max(panel.scrollWidth, panel.getBoundingClientRect().width);
+        const pillNeed = Math.max(pill.scrollWidth, pill.getBoundingClientRect().width);
+        return panelNeed + gap + pillNeed;
+      };
+      apply(1);
+      const need1 = need();
+      let s = 1;
+      if (need1 > avail) s = Math.max(0.42, (avail / need1) * 0.985);
+      apply(s);
+      for (let i = 0; i < 20 && need() > avail && s > 0.42; i++) {
+        s = Math.max(0.42, s - 0.015);
+        apply(s);
+      }
+      root.style.setProperty('--topbar-scale', s.toFixed(3));
+      return s;
+    }
+
     function applyLayout(snapView) {
+      fitTopBar();
       const W = window.innerWidth;
       const H = window.innerHeight;
       const landscape = W >= 640 && W > H;
@@ -1881,6 +1939,8 @@
       });
 
       document.getElementById('found-count').textContent = foundSet.size;
+      // 찾은 개수가 두 자리(12/12)로 바뀌어도 상단 제목·카운트가 잘리지 않게 다시 맞춘다
+      fitTopBar();
     }
 
     let currentHintId = null;
@@ -2046,6 +2106,13 @@
     });
     window.addEventListener('orientationchange', () => {
       setTimeout(() => applyLayout(true), 260);
+    });
+    // 웹폰트가 늦게 도착해 제목 폭이 달라지면 다시 폭에 맞춘다
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => scheduleLayout(false));
+    }
+    window.addEventListener('load', () => {
+      setTimeout(() => scheduleLayout(false), 60);
     });
 
     // =========================================================
